@@ -11,9 +11,10 @@
 
 .rai-ui__brand-logo-full {
     display: block !important;
-    width: auto;
-    max-width: 142px;
-    max-height: 38px;
+    width: var(--rai-sidebar-logo-width, 142px);
+    height: var(--rai-sidebar-logo-height, 38px);
+    max-width: 100%;
+    object-fit: contain;
 }
 
 .rai-ui__brand-logo-small {
