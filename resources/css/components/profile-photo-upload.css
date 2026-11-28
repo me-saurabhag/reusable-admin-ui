@@ -164,5 +164,24 @@
 }
 .rai-profile-photo__content {
     flex: 1 1 auto;
-    justify-content: center;
+    justify-content: space-between;
+}
+
+/* Match the document upload cards: metadata above a bottom-aligned action. */
+.rai-profile-photo__avatar {
+    order: 1;
+}
+
+.rai-profile-photo__meta {
+    order: 2;
+    margin-top: 0;
+}
+
+.rai-profile-photo__actions {
+    order: 3;
+    margin-top: 0;
+}
+
+.rai-profile-photo__status {
+    order: 4;
 }
