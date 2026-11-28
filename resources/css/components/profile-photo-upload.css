@@ -109,13 +109,14 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 36px;
-    padding: 0 14px;
+    width: 100%;
+    min-height: 42px;
+    padding: 0 16px;
     border: 1px solid transparent;
     border-radius: 8px;
     font: inherit;
-    font-size: 12px;
-    font-weight: 650;
+    font-size: 13px;
+    font-weight: 700;
     cursor: pointer;
     transition: background-color .15s ease, border-color .15s ease, color .15s ease;
 }
