@@ -1,25 +1,28 @@
 @props([
     // Host application may pass its menu structure via :sections="$menu".
     'sections' => config('admin-ui.sidebar.sections', []),
-    'brandName' => config('app.name', 'Admin UI'),
-    'brandUrl' => url('/'),
-    'brandLogo' => 'https://admin.pixelstrap.net/mofi/assets/images/logo/logo_light.png',
-    'brandLogoSmall' => 'https://admin.pixelstrap.net/mofi/assets/images/logo/logo-icon.png',
+    'brandName' => config('admin-ui.sidebar.brand.name', config('app.name', 'Admin UI')),
+    'brandUrl' => config('admin-ui.sidebar.brand.url', url('/')),
+    'brandLogo' => config('admin-ui.sidebar.brand.logo', 'https://admin.pixelstrap.net/mofi/assets/images/logo/logo_light.png'),
+    'brandLogoSmall' => config('admin-ui.sidebar.brand.icon', 'https://admin.pixelstrap.net/mofi/assets/images/logo/logo-icon.png'),
 ])
 <div class="rai-ui__sidebar-inner">
-    <div class="rai-ui__sidebar-brand-wrap">
+    <div
+        class="rai-ui__sidebar-brand-wrap"
+        style="--rai-sidebar-logo-width: {{ config('admin-ui.sidebar.brand.logo_width', '142px') }}; --rai-sidebar-logo-height: {{ config('admin-ui.sidebar.brand.logo_height', '38px') }};"
+    >
         @if (isset($brand) && $brand->isNotEmpty())
             <div class="rai-ui__sidebar-brand-content">{{ $brand }}</div>
         @else
             <a class="rai-ui__sidebar-brand" href="{{ $brandUrl }}" aria-label="{{ $brandName }} home">
                 <img
                     class="rai-ui__brand-logo rai-ui__brand-logo-full"
-                    src="{{ $brandLogo }}"
+                    src="{{ \Illuminate\Support\Str::startsWith($brandLogo, ['http://', 'https://']) ? $brandLogo : asset($brandLogo) }}"
                     alt="{{ $brandName }}"
                 >
                 <img
                     class="rai-ui__brand-logo rai-ui__brand-logo-small"
-                    src="{{ $brandLogoSmall }}"
+                    src="{{ \Illuminate\Support\Str::startsWith($brandLogoSmall, ['http://', 'https://']) ? $brandLogoSmall : asset($brandLogoSmall) }}"
                     alt=""
                     aria-hidden="true"
                 >
