@@ -35,6 +35,7 @@
     ])
 
     {{-- Page-specific CSS and optional head assets --}}
+    @stack('styles')
     @stack('admin-ui:styles')
     @stack('admin-ui:head')
 </head>
@@ -66,6 +67,7 @@
 @endif
 
 {{-- Page-specific JavaScript is loaded after shared runtime assets. --}}
+@stack('scripts')
 @stack('admin-ui:scripts')
 </body>
 </html>
