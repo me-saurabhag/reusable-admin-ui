@@ -15,7 +15,7 @@
 ])
 
 @php
-    $inputId = $id ?: 'rai-date-picker-' . \\Illuminate\\Support\\Str::uuid();
+    $inputId = $id ?: 'rai-date-picker-' . \Illuminate\Support\Str::uuid();
     $selectedValue = old($name, $value);
     $validationError = $error ?? (isset($errors) ? ($errors->first($name) ?: null) : null);
     $descriptionId = $inputId . '-description';
