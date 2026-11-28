@@ -42,6 +42,16 @@ return [
         'persist_state' => false,
         'mobile_breakpoint' => 992,
         'sections' => [],
+
+        // Sidebar branding. Local paths are relative to public/; HTTP(S) URLs are also supported.
+        'brand' => [
+            'name' => env('APP_NAME', 'Admin UI'),
+            'url' => '/',
+            'logo' => 'https://admin.pixelstrap.net/mofi/assets/images/logo/logo_light.png',
+            'icon' => 'https://admin.pixelstrap.net/mofi/assets/images/logo/logo-icon.png',
+            'logo_width' => '142px',
+            'logo_height' => '38px',
+        ],
     ],
 
 
