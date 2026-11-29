@@ -71,7 +71,6 @@ export default class IdCard {
                 await this.onGenerate(card, setImage);
             } catch (error) {
                 console.error('ID card generation failed:', error);
-                throw error;
             } finally {
                 // setImage replaces this button. Only restore it if it still exists.
                 if (button.isConnected) {
@@ -119,7 +118,8 @@ export default class IdCard {
         if (!preview || !actions) return false;
 
         const title = card.querySelector('.rai-id-card__title')?.textContent?.trim() || 'ID Card';
-        const downloadName = filename || actions.querySelector('[data-filename]')?.dataset.filename || 'id-card';
+        const downloadName = filename || card.dataset.downloadFilename || 'id-card';
+        const downloadLabel = card.dataset.downloadLabel || 'Download ID Card';
 
         const image = document.createElement('img');
         image.className = 'rai-id-card__image';
@@ -138,7 +138,7 @@ export default class IdCard {
             <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
                 <path d="M10 2.75v9m0 0 3.5-3.5M10 11.75l-3.5-3.5M3.5 13v3A1.5 1.5 0 0 0 5 17.5h10a1.5 1.5 0 0 0 1.5-1.5v-3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
-            <span>Download ID Card</span>
+            <span>${this.escapeHtml(downloadLabel)}</span>
         `;
 
         preview.replaceChildren(image);
