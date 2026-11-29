@@ -10,7 +10,7 @@
 
 @php
     if (! in_array($orientation, ['portrait', 'landscape'], true)) {
-        throw new \\InvalidArgumentException('ID card orientation must be portrait or landscape.');
+        throw new \InvalidArgumentException('ID card orientation must be portrait or landscape.');
     }
 
     $hasImage = filled($imageUrl);
