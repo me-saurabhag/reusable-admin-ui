@@ -1,6 +1,6 @@
 # ID Card Component
 
-The ID card component provides a rounded, responsive preview for a generated identity-card image. It supports portrait and landscape layouts and renders a Generate action when no image URL is supplied, or a Download action when an image URL is available.
+The ID card component provides a rounded, responsive preview for a generated identity-card image. Pass a public storage path such as `/storage/idCard/image.png`; the component resolves it with Laravel's `asset()` helper. It supports portrait and landscape layouts and renders a Generate action when no image path is supplied, or a Download action when an image path is available.
 
 The component is presentation-only. It does not generate, fetch, or download files itself. The host application handles button actions in its page JavaScript.
 
@@ -39,7 +39,7 @@ Omit `image-url` or pass `null`. The component displays the empty-state message 
 
 | Property | Default | Description |
 | --- | --- | --- |
-| `image-url` | `null` | URL of the generated ID card image. |
+| `image-url` | `null` | Public path or URL of the generated ID card image. Example: `/storage/idCard/image.png`. |
 | `orientation` | `portrait` | `portrait` or `landscape`. |
 | `title` | `Identity Card` | Card heading. |
 | `empty-message` | Default instruction | Message shown when no image is available. |
@@ -51,7 +51,7 @@ Additional HTML attributes are applied to the outer component element.
 
 ## JavaScript integration contract
 
-The component intentionally does not attach event listeners or execute actions. Buttons expose stable data attributes for the host application's JavaScript:
+The component intentionally does not attach event listeners or execute actions. The image preview and download button both receive the Laravel-resolved asset URL. Buttons expose stable data attributes for the host application's JavaScript:
 
 - `data-rai-id-card` identifies the component root.
 - `data-rai-id-card-action="generate"` identifies the Generate button.
