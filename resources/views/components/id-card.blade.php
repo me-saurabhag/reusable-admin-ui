@@ -14,6 +14,7 @@
     }
 
     $hasImage = filled($imageUrl);
+    $resolvedImageUrl = $hasImage ? asset($imageUrl) : null;
 @endphp
 
 <section
@@ -35,7 +36,7 @@
         @if ($hasImage)
             <img
                 class="rai-id-card__image"
-                src="{{ $imageUrl }}"
+                src="{{ $resolvedImageUrl }}"
                 alt="{{ $title }} preview"
                 loading="lazy"
                 data-rai-id-card-image
@@ -62,7 +63,7 @@
                 type="button"
                 class="rai-id-card__button"
                 data-rai-id-card-action="download"
-                data-image-url="{{ $imageUrl }}"
+                data-image-url="{{ $resolvedImageUrl }}"
                 data-filename="{{ $downloadFilename }}"
             >
                 <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
