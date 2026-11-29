@@ -1,0 +1,217 @@
+/* Reusable ID card preview component. Actions are intentionally host-controlled. */
+.rai-id-card {
+    --rai-id-card-radius: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    width: 100%;
+    min-width: 0;
+    padding: 1rem;
+    color: var(--rai-text, #263247);
+    background: var(--rai-surface, #fff);
+    border: 1px solid var(--rai-border, #e5e9f0);
+    border-radius: var(--rai-id-card-radius);
+    box-shadow: var(--rai-shadow-sm, 0 2px 8px rgb(15 23 42 / 4%));
+}
+
+.rai-id-card__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    min-width: 0;
+}
+
+.rai-id-card__title {
+    margin: 0;
+    color: var(--rai-heading, #17233b);
+    font-size: .95rem;
+    font-weight: 650;
+    line-height: 1.35;
+}
+
+.rai-id-card__status {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    flex: 0 0 auto;
+    padding: .3rem .55rem;
+    border-radius: 999px;
+    font-size: .72rem;
+    font-weight: 650;
+    line-height: 1.2;
+}
+
+.rai-id-card__status--generated {
+    color: #176534;
+    background: #dcfce7;
+}
+
+.rai-id-card__status--empty {
+    color: #854d0e;
+    background: #fef3c7;
+}
+
+.rai-id-card__status-dot {
+    width: .4rem;
+    height: .4rem;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.rai-id-card__preview {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    padding: .5rem;
+    background: var(--rai-surface-muted, #f7f8fa);
+    border: 1px solid var(--rai-border-subtle, #edf0f4);
+    border-radius: calc(var(--rai-id-card-radius) - .25rem);
+}
+
+.rai-id-card[data-orientation="portrait"] .rai-id-card__preview {
+    min-height: 240px;
+}
+
+.rai-id-card[data-orientation="landscape"] .rai-id-card__preview {
+    min-height: 190px;
+}
+
+.rai-id-card__image {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: 620px;
+    object-fit: contain;
+    border-radius: .35rem;
+    background: #fff;
+    box-shadow: 0 2px 8px rgb(15 23 42 / 8%);
+}
+
+.rai-id-card[data-orientation="portrait"] .rai-id-card__image {
+    max-width: min(100%, 390px);
+}
+
+.rai-id-card[data-orientation="landscape"] .rai-id-card__image {
+    width: 100%;
+    max-width: 620px;
+}
+
+.rai-id-card__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 220px;
+    padding: 1.5rem;
+    text-align: center;
+}
+
+.rai-id-card[data-orientation="landscape"] .rai-id-card__empty {
+    min-height: 155px;
+}
+
+.rai-id-card__empty-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    margin-bottom: .9rem;
+    color: var(--rai-primary, #2457a6);
+    background: var(--rai-primary-soft, #eaf0fb);
+    border-radius: 50%;
+}
+
+.rai-id-card__empty-icon svg {
+    width: 2rem;
+    height: 2rem;
+}
+
+.rai-id-card__empty-title {
+    margin: 0 0 .4rem;
+    color: var(--rai-heading, #17233b);
+    font-size: .95rem;
+    font-weight: 650;
+}
+
+.rai-id-card__empty-message {
+    max-width: 28rem;
+    margin: 0;
+    color: var(--rai-text-muted, #687386);
+    font-size: .82rem;
+    line-height: 1.55;
+}
+
+.rai-id-card__actions {
+    display: flex;
+    width: 100%;
+}
+
+.rai-id-card__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .55rem;
+    width: 100%;
+    min-height: 2.75rem;
+    padding: .65rem 1rem;
+    color: var(--rai-primary-contrast, #fff);
+    font: inherit;
+    font-size: .875rem;
+    font-weight: 650;
+    line-height: 1.2;
+    text-align: center;
+    background: var(--rai-primary, #2457a6);
+    border: 1px solid var(--rai-primary, #2457a6);
+    border-radius: var(--rai-radius-md, .65rem);
+    cursor: pointer;
+    transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.rai-id-card__button:hover {
+    color: var(--rai-primary-contrast, #fff);
+    background: var(--rai-primary-hover, #1d4788);
+    border-color: var(--rai-primary-hover, #1d4788);
+}
+
+.rai-id-card__button:focus-visible {
+    outline: 3px solid var(--rai-focus-ring-soft, rgb(36 87 166 / 22%));
+    outline-offset: 2px;
+}
+
+.rai-id-card__button svg {
+    width: 1.1rem;
+    height: 1.1rem;
+    flex: 0 0 auto;
+}
+
+@media (max-width: 575.98px) {
+    .rai-id-card {
+        padding: .8rem;
+        gap: .8rem;
+    }
+
+    .rai-id-card[data-orientation="portrait"] .rai-id-card__preview {
+        min-height: 190px;
+    }
+
+    .rai-id-card__empty {
+        min-height: 185px;
+        padding: 1rem;
+    }
+
+    .rai-id-card[data-orientation="landscape"] .rai-id-card__empty {
+        min-height: 145px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rai-id-card__button {
+        transition: none;
+    }
+}
