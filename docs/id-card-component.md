@@ -58,7 +58,38 @@ The component intentionally does not attach event listeners or execute actions. 
 - `data-rai-id-card-action="download"` identifies the Download button.
 - Download buttons also expose `data-image-url` and `data-filename`.
 
-A future host-side helper can bind these buttons to `onGenerate()` and `onDownload()` callbacks without changing the Blade component API.
+Use the package helper from the Host page JavaScript. The helper is published to `resources/js/vendor/admin-ui/components/IdCard.js` by `php artisan admin-ui:install --force`. It binds actions using event delegation, so multiple cards can share one helper instance. The Host owns generation/API requests; the helper does not generate ID cards on its own.
+
+```js
+import IdCard from '../../vendor/admin-ui/components/IdCard.js';
+
+const idCards = new IdCard({
+    onGenerate: async (card, setImage) => {
+        // Call your Host Laravel endpoint here and read its response.
+        const response = await fetch('/admin/id-card/generate', {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                'Accept': 'application/json',
+            },
+        });
+
+        if (!response.ok) throw new Error('Unable to generate ID card.');
+
+        const data = await response.json();
+        setImage(data.image_path, 'user-id-card.png');
+    },
+    onDownload: (imageUrl, filename, card) => {
+        // Optional custom download flow. If omitted, the helper
+        // downloads the image automatically.
+    },
+});
+
+// When the page is disposed:
+// idCards.destroy();
+```
+
+The `setImage(imagePath, filename)` callback updates only the card whose Generate button was clicked. Pass a public path such as `/storage/idCard/image.png`; the helper resolves it against the current page URL. The optional filename controls the downloaded file name. The component's `download-label` and `download-filename` settings are preserved when the empty state changes to the generated state.
 
 ## Styling
 
