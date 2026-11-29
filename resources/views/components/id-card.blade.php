@@ -22,6 +22,8 @@
     data-rai-id-card
     data-orientation="{{ $orientation }}"
     data-state="{{ $hasImage ? 'generated' : 'empty' }}"
+    data-download-filename="{{ $downloadFilename }}"
+    data-download-label="{{ $downloadLabel }}"
 >
     <div class="rai-id-card__header">
         <h3 class="rai-id-card__title">{{ $title }}</h3>
