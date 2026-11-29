@@ -287,6 +287,15 @@ See [Design Tokens and Host Theme Overrides](docs/design-tokens.md) for the
 full token categories, examples for secondary/status/sidebar colors,
 typography and spacing, and the separate Login accent override.
 
+## ID Card component
+
+The reusable ID card preview supports portrait and landscape images, an empty state, and host-controlled Generate/Download buttons. See [ID Card Component](docs/id-card-component.md) for properties and JavaScript integration hooks.
+
+```blade
+<x-admin-ui::id-card orientation="portrait" :image-url="$idCardUrl" />
+<x-admin-ui::id-card orientation="landscape" />
+```
+
 ## Dashboard components
 
 The package includes reusable dashboard presentation components for a hero section, messaging activity chart, conversation/automation health, and dashboard statistic cards. See [Dashboard Components](docs/dashboard-components.md) for the Blade APIs, expected data, and examples. The package renders supplied values; the host application remains responsible for retrieving and preparing real data.
