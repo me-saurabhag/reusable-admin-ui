@@ -61,7 +61,7 @@ The component intentionally does not attach event listeners or execute actions. 
 Use the package helper from the Host page JavaScript. The helper is published to `resources/js/vendor/admin-ui/components/IdCard.js` by `php artisan admin-ui:install --force`. It binds actions using event delegation, so multiple cards can share one helper instance. The Host owns generation/API requests; the helper does not generate ID cards on its own.
 
 ```js
-import IdCard from '../../vendor/admin-ui/components/IdCard.js';
+import IdCard from '../vendor/admin-ui/components/IdCard.js';
 
 const idCards = new IdCard({
     onGenerate: async (card, setImage) => {
