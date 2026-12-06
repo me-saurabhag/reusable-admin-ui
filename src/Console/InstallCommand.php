@@ -97,6 +97,7 @@ class InstallCommand extends Command
             "@import './vendor/admin-ui/main-header-alignment.css';",
             "@import './vendor/admin-ui/components/toast.css';",
             "@import './vendor/admin-ui/components/loader.css';",
+            "@import './vendor/admin-ui/components/date-picker.css';",
         ];
 
         $missingImports = [];
