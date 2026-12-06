@@ -172,9 +172,9 @@ class InstallCommand extends Command
         $missingImports = [];
 
         foreach ($imports as $import) {
-            $path = preg_quote($import['path'], '/');
+            $path = preg_quote($import['path'], '~');
 
-            if (! preg_match('/import\\s+[\\'"]' . $path . '[\\'"]\\s*;?/', $contents)) {
+            if (! preg_match("~import\\s+['\\\"]" . $path . "['\\\"]\\s*;?~", $contents)) {
                 $missingImports[] = $import;
             }
         }
