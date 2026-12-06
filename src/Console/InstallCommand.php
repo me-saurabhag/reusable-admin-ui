@@ -143,7 +143,7 @@ class InstallCommand extends Command
         $appJsPath = resource_path('js/app.js');
 
         if (! is_file($appJsPath) || ! is_readable($appJsPath)) {
-            $this->error('Could not find resources/js/app.js. Create the standard Laravel Vite entry first.');
+            $this->error('Could not find resources/js/app.js. Create the standard Laravel Vite JS entry first.');
             return false;
         }
 
@@ -154,21 +154,51 @@ class InstallCommand extends Command
             return false;
         }
 
-        $runtimeImport = "import './vendor/admin-ui/admin-ui.js';";
+        // Register each global browser module independently. This is important
+        // for existing applications that already have admin-ui.js registered:
+        // a missing component module must still be added on a later install.
+        $imports = [
+            [
+                'path' => './vendor/admin-ui/admin-ui.js',
+                'label' => 'shared Admin UI runtime',
+            ],
+            [
+                'path' => './vendor/admin-ui/components/DatePicker.js',
+                'label' => 'Admin UI date picker',
+            ],
+        ];
 
-        if (preg_match('/import\\s+[\'\"]\\.\\/vendor\\/admin-ui\\/admin-ui\\.js[\'\"]\\s*;?/', $contents)) {
-            $this->line('Global Admin UI runtime is already imported by app.js.');
+        $missingImports = [];
+
+        foreach ($imports as $import) {
+            $path = preg_quote($import['path'], '/');
+
+            if (! preg_match('/import\\s+[\\'"]' . $path . '[\\'"]\\s*;?/', $contents)) {
+                $missingImports[] = $import;
+            }
+        }
+
+        if ($missingImports === []) {
+            $this->line('Global Admin UI runtime and component modules are already imported by app.js.');
             return true;
         }
 
-        $updated = rtrim($contents) . "\n\n// Reusable Admin UI shared shell runtime.\n" . $runtimeImport . "\n";
+        $lines = ["", "// Reusable Admin UI global runtime and component modules."];
+
+        foreach ($missingImports as $import) {
+            $lines[] = "import '" . $import['path'] . "';";
+        }
+
+        $updated = rtrim($contents) . "\n" . implode("\n", $lines) . "\n";
 
         if (file_put_contents($appJsPath, $updated) === false) {
             $this->error('Could not update resources/js/app.js. Check file permissions.');
             return false;
         }
 
-        $this->info('Registered the shared Admin UI runtime in resources/js/app.js.');
+        foreach ($missingImports as $import) {
+            $this->info('Registered ' . $import['label'] . ' in resources/js/app.js.');
+        }
 
         return true;
     }
