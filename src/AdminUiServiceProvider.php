@@ -218,6 +218,7 @@ class AdminUiServiceProvider extends ServiceProvider
             __DIR__ . '/../resources/css/components/otp-dialog.css' => resource_path('css/vendor/admin-ui/otp-dialog.css'),
             __DIR__ . '/../resources/js/inputs/PinInput.js' => resource_path('js/vendor/admin-ui/inputs/PinInput.js'),
             __DIR__ . '/../resources/js/components/Pagination.js' => resource_path('js/vendor/admin-ui/components/Pagination.js'),
+            __DIR__ . '/../resources/js/components/DatePicker.js' => resource_path('js/vendor/admin-ui/components/DatePicker.js'),
             __DIR__ . '/../resources/css/components/pin-input.css' => resource_path('css/vendor/admin-ui/pin-input.css'),
             __DIR__ . '/../resources/css/components/pagination.css' => resource_path('css/vendor/admin-ui/pagination.css'),
             __DIR__ . '/../resources/js/components/Offcanvas.js' => resource_path('js/vendor/admin-ui/components/Offcanvas.js'),
