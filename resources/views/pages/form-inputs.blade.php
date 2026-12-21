@@ -92,5 +92,24 @@
                 <x-admin-ui::textarea name="invalid_notes" label="Required notes" rows="4" error="Please provide a few more details." placeholder="Enter details..." />
             </div>
         </section>
+
+        <section class="rai-input-demo-card">
+            <header class="rai-input-demo-card__header">
+                <div>
+                    <h2>Rich Text Editor</h2>
+                    <p>Summernote editor for articles, blog posts and page content. Configure an upload URL to enable image uploads.</p>
+                </div>
+            </header>
+            <div class="rai-input-demo-card__body">
+                <x-admin-ui::rich-text-editor
+                    name="demo_article_content"
+                    label="Article Content"
+                    placeholder="Start writing your article..."
+                    height="360"
+                    help="Format text, add links, tables and media. Image upload requires a Host upload endpoint."
+                />
+                <p class="mt-3 mb-0"><a href="https://github.com/me-saurabhag/reusable-admin-ui/blob/main/docs/rich-text-editor.md" target="_blank" rel="noopener">View Rich Text Editor integration guide</a></p>
+            </div>
+        </section>
     </div>
 </x-admin-ui::layout>
