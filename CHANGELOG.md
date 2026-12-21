@@ -1,3 +1,10 @@
+## Unreleased - Summernote rich text editor
+
+- Add an opt-in Summernote Bootstrap 5 rich text editor Blade component for article and page content.
+- Load jQuery and Summernote on demand only when the component is rendered; reuse an existing jQuery instance when available.
+- Support multiple editor instances, configurable toolbar/height, Laravel validation feedback, and Host-controlled image uploads via a multipart endpoint.
+- Keep upload routes, authorization, validation, storage, and HTML sanitization under Host Application ownership.
+
 ## Unreleased - Automatic Bootstrap and global CSS integration
 
 - Register Bootstrap CSS and the package's shared global CSS imports in the Host `resources/css/app.css` during `admin-ui:install`.
