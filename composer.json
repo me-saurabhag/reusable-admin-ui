@@ -29,5 +29,17 @@
         "blade",
         "bootstrap",
         "ui-components"
-    ]
+    ],
+    "require-dev": {
+        "orchestra/testbench": "^11.5",
+        "phpunit/phpunit": "^13.0"
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit"
+    }
 }
