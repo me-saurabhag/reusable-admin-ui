@@ -309,10 +309,11 @@ class InstallCommand extends Command
             }
 
             if ($contents[$i] === "'" || $contents[$i] === '"') {
-                $i = $this->skipJavaScriptString($contents, $i);
-                if ($i === null) {
+                $stringEnd = $this->skipJavaScriptString($contents, $i);
+                if ($stringEnd === null) {
                     return null;
                 }
+                $i = $stringEnd + 1;
                 continue;
             }
 
@@ -426,7 +427,7 @@ class InstallCommand extends Command
         $length = strlen($contents);
 
         for ($i = $start + 1; $i < $length; $i++) {
-            if ($contents[$i] === '\\\\') {
+            if ($contents[$i] === '\\') {
                 $i++;
             } elseif ($contents[$i] === $quote) {
                 return $i;
@@ -496,5 +497,4 @@ class InstallCommand extends Command
 
         $this->line('Keep all existing Vite entries and plugins. Then run: <fg=yellow>npm run build</>');
     }
-}
 }
