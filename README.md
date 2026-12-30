@@ -521,20 +521,6 @@ The host application owns real data, database queries, controllers, business log
 
 The interactive Laravel demo is maintained separately from this package repository. It can be installed and updated independently, without adding demo application dependencies to the package.
 
-## Package tests
-
-Install the package's development dependencies and run the PHPUnit suite:
-
-```bash
-composer install
-composer test
-```
-
-The package suite uses Orchestra Testbench to boot a real Laravel application
-with the package service provider. It covers representative Blade component
-markup contracts, package authentication route registration and rendering,
-configuration/view registration, and frontend asset publishing.
-
 ## License
 
 MIT. See [LICENSE](LICENSE).
