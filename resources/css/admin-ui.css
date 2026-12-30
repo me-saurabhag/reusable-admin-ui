@@ -13,11 +13,6 @@
 @import "./components/form-errors.css";
 
 /* Reusable Admin UI — scoped design tokens and UI styles. */
-html,
-body {
-    margin: 0;
-    padding: 0;
-}
 
 .rai-ui {
     margin: 0;
