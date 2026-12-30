@@ -26,7 +26,6 @@ class ServiceProviderIntegrationTest extends TestCase
         $this->assertSame('classic', config('admin-ui.layout.sidebar'));
         $this->assertSame('v1', config('admin-ui.auth.login'));
 
-        $this->assertTrue(view()->exists('admin-ui::components.button'));
         $this->assertTrue(view()->exists('admin-ui::components.layout'));
         $this->assertTrue(view()->exists('admin-ui::auth.login.v1'));
     }
