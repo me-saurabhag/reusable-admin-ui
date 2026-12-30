@@ -205,37 +205,41 @@ class InstallCommand extends Command
     }
 
     /**
-     * Add missing entries to Laravel's conventional Vite input array.
-     * Existing project entries and Vite plugins are preserved.
+     * Add missing entries only when the Vite input is a simple, unambiguous
+     * array of quoted string literals. Custom JavaScript expressions and
+     * unsupported syntax are left untouched and receive manual instructions.
      */
     private function updateViteConfig(): bool
     {
         $viteConfigPath = base_path('vite.config.js');
 
         if (! is_file($viteConfigPath) || ! is_readable($viteConfigPath)) {
-            $this->error('Could not find a readable vite.config.js in the Laravel project root.');
-            return false;
+            $this->warn('Vite configuration was not found or is not readable. No Vite file was changed.');
+            $this->printManualViteInstructions();
+            return true;
         }
 
         $contents = file_get_contents($viteConfigPath);
 
         if ($contents === false) {
-            $this->error('Could not read vite.config.js.');
-            return false;
+            $this->warn('Could not read vite.config.js. No Vite file was changed.');
+            $this->printManualViteInstructions();
+            return true;
         }
 
-        if (! preg_match('/(\binput\s*:\s*\[)([\s\S]*?)(\])/', $contents, $matches, PREG_OFFSET_CAPTURE)) {
-            $this->error('Could not locate the standard input: [ ... ] array in vite.config.js.');
-            return false;
+        $array = $this->findSimpleViteInputArray($contents);
+
+        if ($array === null) {
+            $this->warn('Could not safely identify one supported Vite input array. vite.config.js was left unchanged.');
+            $this->printManualViteInstructions();
+            return true;
         }
 
-        $entries = $matches[2][0];
+        $entries = substr($contents, $array['open'] + 1, $array['close'] - $array['open'] - 1);
         $missingEntries = [];
 
         foreach ($this->viteEntries as $entry) {
-            $quotedEntry = preg_quote($entry, '/');
-
-            if (! preg_match('/[\'"]' . $quotedEntry . '[\'"]/', $entries)) {
+            if (! str_contains($entries, "'" . $entry . "'") && ! str_contains($entries, '"' . $entry . '"')) {
                 $missingEntries[] = $entry;
             }
         }
@@ -245,32 +249,252 @@ class InstallCommand extends Command
             return true;
         }
 
-        $closingBracketOffset = $matches[3][1];
-        $beforeClosingBracket = substr($contents, 0, $closingBracketOffset);
-        $trimmedBeforeClosingBracket = rtrim($beforeClosingBracket);
-        $needsComma = $trimmedBeforeClosingBracket !== ''
-            && ! str_ends_with($trimmedBeforeClosingBracket, ',');
-
+        $trimmedEntries = rtrim($entries);
+        $needsComma = $trimmedEntries !== '' && ! str_ends_with($trimmedEntries, ',');
         $addition = $needsComma ? ',' : '';
-        $addition .= "\n                // Reusable Admin UI page entries";
+        $addition .= ($trimmedEntries === '' ? "\n" : "\n        ");
+        $addition .= "// Reusable Admin UI page entries";
 
         foreach ($missingEntries as $entry) {
-            $addition .= "\n                '" . $entry . "',";
+            $addition .= "\n        '" . $entry . "',";
         }
 
-        $addition .= "\n            ";
+        $addition .= "\n    ";
 
-        $updated = $trimmedBeforeClosingBracket
+        $updated = substr($contents, 0, $array['close'])
             . $addition
-            . substr($contents, $closingBracketOffset);
+            . substr($contents, $array['close']);
 
         if (file_put_contents($viteConfigPath, $updated) === false) {
-            $this->error('Could not update vite.config.js. Check file permissions.');
-            return false;
+            $this->warn('Could not update vite.config.js. No further Vite changes were attempted.');
+            $this->printManualViteInstructions();
+            return true;
         }
 
         $this->info('Added ' . count($missingEntries) . ' missing Vite entr' . (count($missingEntries) === 1 ? 'y' : 'ies') . '.');
 
         return true;
     }
+
+    /**
+     * Locate exactly one input: [...] property while ignoring strings/comments.
+     * Only a plain array containing quoted string literals is auto-editable.
+     *
+     * @return array{open: int, close: int}|null
+     */
+    private function findSimpleViteInputArray(string $contents): ?array
+    {
+        $length = strlen($contents);
+        $candidates = [];
+
+        for ($i = 0; $i < $length;) {
+            if ($this->isJavaScriptWhitespace($contents[$i])) {
+                $i++;
+                continue;
+            }
+
+            if (substr($contents, $i, 2) === '//') {
+                $newline = strpos($contents, "\n", $i + 2);
+                $i = $newline === false ? $length : $newline + 1;
+                continue;
+            }
+
+            if (substr($contents, $i, 2) === '/*') {
+                $end = strpos($contents, '*/', $i + 2);
+                if ($end === false) {
+                    return null;
+                }
+                $i = $end + 2;
+                continue;
+            }
+
+            if ($contents[$i] === "'" || $contents[$i] === '"') {
+                $i = $this->skipJavaScriptString($contents, $i);
+                if ($i === null) {
+                    return null;
+                }
+                continue;
+            }
+
+            if ($this->isJavaScriptIdentifierStart($contents[$i])) {
+                $start = $i;
+                $i++;
+
+                while ($i < $length && $this->isJavaScriptIdentifierPart($contents[$i])) {
+                    $i++;
+                }
+
+                if (substr($contents, $start, $i - $start) !== 'input') {
+                    continue;
+                }
+
+                $cursor = $this->skipJavaScriptTrivia($contents, $i);
+                if ($cursor === null || ($contents[$cursor] ?? '') !== ':') {
+                    continue;
+                }
+
+                $cursor = $this->skipJavaScriptTrivia($contents, $cursor + 1);
+                if ($cursor === null || ($contents[$cursor] ?? '') !== '[') {
+                    continue;
+                }
+
+                $close = $this->findJavaScriptArrayClose($contents, $cursor);
+                if ($close === null) {
+                    return null;
+                }
+
+                $body = substr($contents, $cursor + 1, $close - $cursor - 1);
+                if (! $this->isSimpleViteInputList($body)) {
+                    return null;
+                }
+
+                $candidates[] = ['open' => $cursor, 'close' => $close];
+                $i = $close + 1;
+                continue;
+            }
+
+            $i++;
+        }
+
+        return count($candidates) === 1 ? $candidates[0] : null;
+    }
+
+    private function findJavaScriptArrayClose(string $contents, int $open): ?int
+    {
+        $depth = 1;
+        $length = strlen($contents);
+
+        for ($i = $open + 1; $i < $length; $i++) {
+            $char = $contents[$i];
+            $next = $contents[$i + 1] ?? '';
+
+            if ($char === "'" || $char === '"') {
+                $i = $this->skipJavaScriptString($contents, $i);
+                if ($i === null) {
+                    return null;
+                }
+                $i--;
+                continue;
+            }
+
+            if ($char === '`') {
+                return null;
+            }
+
+            if ($char === '/' && $next === '/') {
+                $newline = strpos($contents, "\n", $i + 2);
+                if ($newline === false) {
+                    return null;
+                }
+                $i = $newline;
+                continue;
+            }
+
+            if ($char === '/' && $next === '*') {
+                $end = strpos($contents, '*/', $i + 2);
+                if ($end === false) {
+                    return null;
+                }
+                $i = $end + 1;
+                continue;
+            }
+
+            if ($char === '[') {
+                $depth++;
+            } elseif ($char === ']') {
+                $depth--;
+                if ($depth === 0) {
+                    return $i;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private function isSimpleViteInputList(string $contents): bool
+    {
+        return preg_match(
+            '/^\s*(?:(?:\'(?:\\\\.|[^\'\\\\])*\'|"(?:\\\\.|[^"\\\\])*")\s*,\s*)*(?:(?:\'(?:\\\\.|[^\'\\\\])*\'|"(?:\\\\.|[^"\\\\])*")\s*,?\s*)?$/s',
+            $contents
+        ) === 1;
+    }
+
+    private function skipJavaScriptString(string $contents, int $start): ?int
+    {
+        $quote = $contents[$start];
+        $length = strlen($contents);
+
+        for ($i = $start + 1; $i < $length; $i++) {
+            if ($contents[$i] === '\\\\') {
+                $i++;
+            } elseif ($contents[$i] === $quote) {
+                return $i;
+            }
+        }
+
+        return null;
+    }
+
+    private function skipJavaScriptTrivia(string $contents, int $start): ?int
+    {
+        $length = strlen($contents);
+        $i = $start;
+
+        while ($i < $length) {
+            if ($this->isJavaScriptWhitespace($contents[$i])) {
+                $i++;
+                continue;
+            }
+
+            if (substr($contents, $i, 2) === '//') {
+                $newline = strpos($contents, "\n", $i + 2);
+                if ($newline === false) {
+                    return null;
+                }
+                $i = $newline + 1;
+                continue;
+            }
+
+            if (substr($contents, $i, 2) === '/*') {
+                $end = strpos($contents, '*/', $i + 2);
+                if ($end === false) {
+                    return null;
+                }
+                $i = $end + 2;
+                continue;
+            }
+
+            break;
+        }
+
+        return $i;
+    }
+
+    private function isJavaScriptWhitespace(string $char): bool
+    {
+        return $char === ' ' || $char === "\t" || $char === "\n" || $char === "\r";
+    }
+
+    private function isJavaScriptIdentifierStart(string $char): bool
+    {
+        return ctype_alpha($char) || $char === '_' || $char === '$';
+    }
+
+    private function isJavaScriptIdentifierPart(string $char): bool
+    {
+        return ctype_alnum($char) || $char === '_' || $char === '$';
+    }
+
+    private function printManualViteInstructions(): void
+    {
+        $this->line('Add these entries to the input array inside laravel({ ... }) in vite.config.js:');
+
+        foreach ($this->viteEntries as $entry) {
+            $this->line("  '" . $entry . "',");
+        }
+
+        $this->line('Keep all existing Vite entries and plugins. Then run: <fg=yellow>npm run build</>');
+    }
+}
 }
