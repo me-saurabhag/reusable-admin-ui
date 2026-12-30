@@ -159,3 +159,29 @@ its override.
   do not automatically recolor every Bootstrap utility or every
   authentication-page-specific style.
 - Keep the `rai-` prefix. It is the framework's compatibility namespace.
+
+
+## CSS isolation and Host Application compatibility
+
+The package stylesheet is designed to coexist with the Host Application:
+
+- Admin layout, component and page presentation rules should use the
+  `rai-` namespace (for example, `.rai-ui` and `.rai-form-card`). Avoid
+  unscoped element selectors or generic class selectors that can restyle
+  unrelated Host Application content.
+- The aggregate `resources/css/admin-ui.css` must not reset or assign
+  presentation to document-level elements such as `html` or `body`.
+  The Host Application owns its document defaults, including page margins,
+  padding, typography and background.
+- The shared `--rai-*` custom properties are intentionally declared on
+  `:root`. They are globally addressable so Admin UI components and
+  authentication dialogs can consume the same design system, but their
+  namespaced names avoid overriding generic Host or Bootstrap variables.
+  Declaring a token does not change the Host Application unless its CSS
+  explicitly consumes that token.
+- Keep page-specific authentication variables scoped to their page wrapper,
+  and keep component selectors within their `rai-` component namespace.
+
+When integrating the package, load its stylesheet as documented, then add
+Host-owned overrides in the Host Application's own CSS entry point. Do not
+change document-wide styles to compensate for an Admin UI component.
