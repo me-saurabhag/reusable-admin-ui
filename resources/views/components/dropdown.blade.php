@@ -14,7 +14,7 @@
 @endphp
 
 <div {{ $attributes->except('id')->class(['rai-dropdown', 'rai-dropdown--' . $placement, 'rai-dropdown--' . $width]) }} data-rai-dropdown>
-    <div class="rai-dropdown__trigger" data-rai-dropdown-trigger>
+    <div class="rai-dropdown__trigger">
         {{ $trigger }}
     </div>
     <div class="rai-dropdown__menu" id="{{ $dropdownId }}-menu" role="menu" hidden data-rai-dropdown-menu>
