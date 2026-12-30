@@ -5,7 +5,7 @@ This update adds two independent component families and dedicated showcase pages
 ## Dropdowns
 
 - `x-admin-ui::dropdown` with `placement` (`bottom-start`, `bottom-end`, `top-start`, `top-end`) and `width` (`sm`, `md`, `lg`, `auto`).
-- Provide the trigger using the named `trigger` slot and mark its button with `data-rai-dropdown-toggle`.
+- Provide the trigger using the named `trigger` slot. The interactive trigger button inside that slot must carry `data-rai-dropdown-toggle`; the wrapper rendered by the component is structural only and is not a JavaScript trigger.
 - `x-admin-ui::dropdown-item` supports links, buttons, disabled state, danger styling and dividers.
 - Runtime supports outside-click dismissal, Escape, ArrowUp/ArrowDown and Home/End navigation, focus on first menu item, and closing after item selection.
 - Trigger is click-based in this release.
