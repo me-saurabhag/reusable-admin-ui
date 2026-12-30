@@ -278,7 +278,7 @@ For example, add the following at the bottom of `resources/css/app.css`:
 }
 ```
 
-The shared `--rai-*` tokens apply to Admin UI components that consume them.
+The shared `--rai-*` tokens apply to Admin UI components that consume them. Their namespaced declarations are available globally, but do not by themselves restyle host elements. The package does not reset the Host Application's `html` or `body` styles`; document defaults remain Host-owned.
 Authentication pages can also have page-scoped accent variables; for example,
 Login V1 uses `--wa-green`. Keep such overrides in the Host page CSS wrapper,
 not in `resources/css/vendor/admin-ui/`.
