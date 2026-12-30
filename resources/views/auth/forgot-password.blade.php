@@ -154,4 +154,9 @@
 
     </section>
 </main>
+{{-- Forgot Password explicitly opts into the shared OTP dialog. --}}
+@if (config('admin-ui.auth.otp_dialog.enabled', true))
+    @include('admin-ui::dialogs.otp-modal')
+@endif
+
 @endsection
