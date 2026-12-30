@@ -23,11 +23,8 @@
 <body class="rai-auth-body">
     @yield('content')
 
-    {{-- Authentication pages consistently provide both shared dialogs. --}}
+    {{-- Authentication pages consistently provide the shared status dialog. --}}
     @include('admin-ui::dialogs.status-dialog')
-    @if (config('admin-ui.auth.otp_dialog.enabled', true))
-        @include('admin-ui::dialogs.otp-modal')
-    @endif
 
     @stack('scripts')
 
